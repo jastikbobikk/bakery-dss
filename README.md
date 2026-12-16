@@ -21,3 +21,22 @@ mysql -u root -p < dwh/03_analytics_queries.sql
 ```
 
 Тестові дані синтетичні та відтворювані: `python dwh/generate_data.py` (seed = 2026).
+
+## Запуск СППР (ЛР 6)
+
+```bash
+pip install -r requirements.txt
+# параметри підключення до сховища (за замовчуванням 127.0.0.1:3306, root, bakery_dwh)
+export DWH_USER=root DWH_PASSWORD=...
+python ml_models/extract_from_dwh.py     # вивантаження денного попиту
+python ml_models/train_forecast.py       # навчання та оцінювання моделей
+streamlit run app/main.py
+```
+
+Якщо MariaDB недоступна, застосунок працює з CSV-вивантаженнями (`dwh/data`, `ml_models/data`).
+LLM-генерація рекомендацій вмикається змінною `ANTHROPIC_API_KEY` (модель – `ANTHROPIC_MODEL`);
+без ключа RAG-компонент працює офлайн (екстрактивна відповідь із фрагментів бази знань).
+Ключі доступу не зберігаються в репозиторії.
+
+Ретроспективний режим: `http://localhost:8501/?cutoff=2025-12-21` – прогноз від указаної дати,
+модель перенавчається лише на даних до неї й порівнюється з фактом.

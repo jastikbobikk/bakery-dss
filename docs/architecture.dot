@@ -1,0 +1,29 @@
+digraph G {
+  rankdir=TB; splines=spline; nodesep=0.35; ranksep=0.55;
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, fillcolor="#F4F6F8", color="#5B6770"];
+  edge [color="#5B6770", fontname="DejaVu Sans", fontsize=9];
+  subgraph cluster_data { label="Рівень даних"; fontname="DejaVu Sans"; fontsize=12; style=dashed; color="#9AA5AD";
+    dwh [label="Сховище даних\nbakery_dwh (MariaDB)\nЛР 5", fillcolor="#DCE8F2"];
+    csv [label="CSV-вивантаження\n(резервне джерело)"];
+    kb  [label="База знань\nknowledge_base/*.md\n5 документів, 20 розділів", fillcolor="#F6EBD9"];
+  }
+  subgraph cluster_ml { label="ML-компонент (ml_models)"; fontname="DejaVu Sans"; fontsize=12; style=dashed; color="#9AA5AD";
+    ext [label="extract_from_dwh.py\nденний попит"];
+    feat [label="features.py\nлаги ≥ 7 дн., календар"];
+    train [label="train_forecast.py\nпорівняння моделей"];
+    model [label="demand_model.joblib\nGradient Boosting", fillcolor="#DCE8F2"];
+  }
+  subgraph cluster_app { label="Застосунок СППР (app)"; fontname="DejaVu Sans"; fontsize=12; style=dashed; color="#9AA5AD";
+    da [label="data_access.py\nпараметризовані запити"];
+    fc [label="forecast.py\nпрогноз на 1–7 днів"];
+    rc [label="recommend.py\nплан, партії, потужність"];
+    rag [label="rag.py\nTF-IDF пошук +\nгенерація (LLM / офлайн)"];
+    ui [label="main.py (Streamlit)\nінтерфейс користувача", fillcolor="#E3F0DF"];
+  }
+  llm [label="Claude API\n(необов'язково,\nANTHROPIC_API_KEY)", style="rounded,dashed"];
+  dwh -> ext -> feat -> train -> model;
+  dwh -> da; csv -> da [style=dashed];
+  da -> fc; model -> fc; fc -> rc; rc -> ui;
+  rc -> rag;
+  kb -> rag; rag -> llm [style=dashed, dir=both]; rag -> ui; da -> ui;
+}
